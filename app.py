@@ -8,7 +8,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
-LIMITE = 280
+LIMITE = 500
 CORPO_MAXIMO = 10_000
 
 PAGINA = """<!DOCTYPE html>
@@ -18,7 +18,9 @@ PAGINA = """<!DOCTYPE html>
 <h1>Mural de recados</h1>
 {aviso}
 <form method="post" action="/">
-  <label>Seu recado <input name="texto" maxlength="280" required></label>
+  <label>Seu recado <input name="texto" maxlength="{limite}" required aria-describedby="contador"
+    oninput="document.getElementById('faltam').textContent = {limite} - [...this.value.trim()].length"></label>
+  <span id="contador">Letras que faltam: <b id="faltam">{limite}</b></span>
   <button>Publicar</button>
 </form>
 <ul>{recados}</ul>
@@ -93,7 +95,7 @@ class Mural(BaseHTTPRequestHandler):
     def mostrar(self, status, aviso=""):
         recados = "".join(f"<li>{html.escape(texto)}</li>" for texto in listar())
         aviso = f'<p role="alert" style="color:#c00">{html.escape(aviso)}</p>' if aviso else ""
-        self.responder(status, PAGINA.format(aviso=aviso, recados=recados))
+        self.responder(status, PAGINA.format(aviso=aviso, recados=recados, limite=LIMITE))
 
     def responder(self, status, texto):
         corpo = texto.encode("utf-8")
