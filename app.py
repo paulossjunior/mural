@@ -92,7 +92,7 @@ class Mural(BaseHTTPRequestHandler):
 
     def mostrar(self, status, aviso=""):
         recados = "".join(f"<li>{html.escape(texto)}</li>" for texto in listar())
-        aviso = f'<p role="alert">{html.escape(aviso)}</p>' if aviso else ""
+        aviso = f'<p role="alert" style="color:#c00">{html.escape(aviso)}</p>' if aviso else ""
         self.responder(status, PAGINA.format(aviso=aviso, recados=recados))
 
     def responder(self, status, texto):
