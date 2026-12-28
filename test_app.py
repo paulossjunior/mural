@@ -44,11 +44,16 @@ class TesteMural(unittest.TestCase):
             self.assertEqual(status, 400)
             self.assertIn("Escreva um recado", pagina)
 
-    def test_limite_de_280_letras(self):  # CA3
-        self.assertEqual(self.pedir("POST", "/", "á" * 280)[0], 303)
-        status, pagina = self.pedir("POST", "/", "á" * 281)
+    def test_limite_de_500_letras(self):  # CA3
+        self.assertEqual(self.pedir("POST", "/", "á" * 500)[0], 303)
+        status, pagina = self.pedir("POST", "/", "á" * 501)
         self.assertEqual(status, 400)
-        self.assertIn("281 letras", pagina)
+        self.assertIn("501 letras", pagina)
+
+    def test_contador_comeca_no_limite(self):  # CA1
+        _, pagina = self.pedir("GET", "/")
+        self.assertIn('Letras que faltam: <b id="faltam">500</b>', pagina)
+        self.assertIn('maxlength="500"', pagina)
 
     def test_html_aparece_como_texto(self):  # CA4
         self.pedir("POST", "/", "<script>x</script>")
